@@ -129,8 +129,12 @@ function smj_theme_render_diashow( $attributes ) {
 		)
 	);
 
+	if ( ! $bilder && function_exists( 'smj_ulm_zeltlager_bilder' ) ) {
+		// Noch keine Bilder ausgewählt: eine Auswahl aus der neuesten Zeltlager-Galerie zeigen.
+		$bilder = array_map( static fn( $id ) => array( 'id' => $id ), smj_ulm_zeltlager_bilder( 6, 0.3 ) );
+	}
 	if ( ! $bilder ) {
-		// Noch keine Bilder ausgewählt: die Beitragsbilder der neuesten Beiträge zeigen.
+		// Ohne Galerie: die Beitragsbilder der neuesten Beiträge.
 		$bilder = array_map(
 			static fn( $id ) => array( 'id' => (int) get_post_thumbnail_id( $id ) ),
 			get_posts(

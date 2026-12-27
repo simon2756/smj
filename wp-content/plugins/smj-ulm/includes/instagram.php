@@ -64,39 +64,6 @@ function smj_ulm_register_instagram() {
 }
 
 /**
- * Bilder, solange keine ausgewählt sind: sechs Bilder aus der neuesten Zeltlager-Galerie,
- * sonst die Beitragsbilder der neuesten Beiträge.
- *
- * @return int[] Bild-IDs.
- */
-function smj_ulm_instagram_standardbilder() {
-	$galerie = get_posts(
-		array(
-			'post_type'      => 'post',
-			'posts_per_page' => 1,
-			'category_name'  => 'zetlager-galerie',
-		)
-	);
-	if ( $galerie && preg_match_all( '/\bwp-image-(\d+)/', $galerie[0]->post_content, $m ) ) {
-		$ids = array_values( array_filter( array_unique( array_map( 'intval', $m[1] ) ), 'wp_attachment_is_image' ) );
-		if ( count( $ids ) >= 6 ) {
-			// Über die ganze Galerie verteilt, damit nicht lauter fast gleiche Bilder erscheinen.
-			$schritt = count( $ids ) / 6;
-			return array_map( static fn( $i ) => $ids[ (int) floor( $i * $schritt ) ], range( 0, 5 ) );
-		}
-	}
-	$posts = get_posts(
-		array(
-			'post_type'      => 'post',
-			'posts_per_page' => 6,
-			'fields'         => 'ids',
-			'meta_key'       => '_thumbnail_id',
-		)
-	);
-	return array_values( array_filter( array_map( 'get_post_thumbnail_id', $posts ), 'wp_attachment_is_image' ) );
-}
-
-/**
  * Ausgabe des Blocks.
  *
  * @param array $attributes Block-Attribute.
@@ -111,7 +78,7 @@ function smj_ulm_render_instagram( $attributes ) {
 
 	$ids     = array_filter( array_map( static fn( $b ) => (int) ( $b['id'] ?? 0 ), (array) ( $attributes['bilder'] ?? array() ) ), 'wp_attachment_is_image' );
 	$kacheln = '';
-	foreach ( array_slice( $ids ?: smj_ulm_instagram_standardbilder(), 0, 6 ) as $id ) {
+	foreach ( array_slice( $ids ?: smj_ulm_zeltlager_bilder( 6, 0.6 ), 0, 6 ) as $id ) {
 		$kacheln .= wp_get_attachment_image(
 			$id,
 			'medium_large',

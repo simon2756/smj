@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SMJ Ulm – Funktionen
  * Description:       Anmeldungen mit automatischem Anmeldeschluss und Datenlöschung, Terminliste und Kalender-Abo aus dem SMJ-Kalender, Instagram-Bereich, Newsletter-Eintrag nach Anmeldung.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            SMJ Ulm/Alb/Donau
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SMJ_ULM_VERSION', '1.3.0' );
+define( 'SMJ_ULM_VERSION', '1.3.1' );
 define( 'SMJ_ULM_FILE', __FILE__ );
 define( 'SMJ_ULM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SMJ_ULM_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,7 @@ require_once SMJ_ULM_DIR . 'includes/newsletter.php';
 require_once SMJ_ULM_DIR . 'includes/termine.php';
 require_once SMJ_ULM_DIR . 'includes/bloecke.php';
 require_once SMJ_ULM_DIR . 'includes/uebernahme.php';
+require_once SMJ_ULM_DIR . 'includes/bilder.php';
 require_once SMJ_ULM_DIR . 'includes/instagram.php';
 require_once SMJ_ULM_DIR . 'includes/verbesserungen.php';
 
