@@ -33,7 +33,7 @@ function smj_ulm_register_aktion() {
 				'not_found_in_trash' => 'Keine Anmeldungen im Papierkorb.',
 			),
 			'public'        => true,
-			'has_archive'   => false,
+			'has_archive'   => 'anmeldungen',
 			'menu_icon'     => 'dashicons-clipboard',
 			'menu_position' => 6,
 			'rewrite'       => array( 'slug' => 'anmeldung' ),
@@ -48,6 +48,7 @@ function smj_ulm_register_aktion() {
 		'_smj_formular' => 'integer', // Post-ID des CF7-Formulars.
 		'_smj_ort'     => 'string',
 		'_smj_beitrag' => 'string',
+		'_smj_banner'  => 'string',  // '' = automatisch, 'ja' = hervorheben, 'nein' = nie im Banner.
 	);
 	foreach ( $meta as $key => $type ) {
 		register_post_meta(
@@ -166,6 +167,22 @@ function smj_ulm_offene_aktionen() {
 }
 
 /**
+ * Anmeldung für den Banner: eine hervorgehobene, sonst die zuletzt angelegte offene.
+ *
+ * @return WP_Post|null
+ */
+function smj_ulm_banner_aktion() {
+	$kandidaten = array_filter( smj_ulm_offene_aktionen(), static fn( $p ) => 'nein' !== get_post_meta( $p->ID, '_smj_banner', true ) );
+	foreach ( $kandidaten as $aktion ) {
+		if ( 'ja' === get_post_meta( $aktion->ID, '_smj_banner', true ) ) {
+			return $aktion;
+		}
+	}
+	usort( $kandidaten, static fn( $a, $b ) => strcmp( $b->post_date, $a->post_date ) );
+	return $kandidaten[0] ?? null;
+}
+
+/**
  * Aktionen, die ein bestimmtes Formular verwenden.
  *
  * @param int $form_id Post-ID des CF7-Formulars.
@@ -280,7 +297,8 @@ function smj_ulm_news_ohne_anmeldungen( $query ) {
  * @param WP_Query $query Hauptabfrage.
  */
 function smj_ulm_archiv_ohne_anmeldungen( $query ) {
-	if ( is_admin() || ! $query->is_main_query() || ! ( $query->is_home() || $query->is_category() || $query->is_tag() ) ) {
+	// In der Kategorie "Anmeldung" werden die offenen Anmeldungen gerade gesucht.
+	if ( is_admin() || ! $query->is_main_query() || $query->is_category( 'anmeldung' ) || ! ( $query->is_home() || $query->is_category() || $query->is_tag() ) ) {
 		return;
 	}
 	$ausschliessen = smj_ulm_beitraege_offener_anmeldungen();

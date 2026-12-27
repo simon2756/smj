@@ -37,7 +37,30 @@ function smj_ulm_register_bloecke() {
 					'type'    => 'string',
 					'default' => 'Anmeldungen offen',
 				),
+				'leerText'     => array(
+					'type'    => 'string',
+					'default' => '',
+				),
 				'align'        => array( 'type' => 'string' ),
+			),
+		)
+	);
+
+	register_block_type(
+		'smj/anmeldebanner',
+		array(
+			'api_version'     => 3,
+			'title'           => 'Anmelde-Banner',
+			'category'        => 'widgets',
+			'editor_script'   => 'smj-ulm-bloecke',
+			'render_callback' => 'smj_ulm_render_banner',
+			'supports'        => array( 'align' => array( 'wide', 'full' ) ),
+			'attributes'      => array(
+				'zusatz' => array(
+					'type'    => 'string',
+					'default' => 'jetzt anmelden!',
+				),
+				'align'  => array( 'type' => 'string' ),
 			),
 		)
 	);
@@ -116,6 +139,9 @@ function smj_ulm_register_bloecke() {
  */
 function smj_ulm_render_aktionen( $attributes ) {
 	$aktionen = smj_ulm_offene_aktionen();
+	if ( ! $aktionen && ! empty( $attributes['leerText'] ) ) {
+		return '<p ' . get_block_wrapper_attributes( array( 'class' => 'smj-aktionen__leer' ) ) . '>' . esc_html( $attributes['leerText'] ) . '</p>';
+	}
 	if ( ! $aktionen ) {
 		return ( defined( 'REST_REQUEST' ) && REST_REQUEST )
 			? '<p class="smj-aktionen__leer">Gerade ist keine Anmeldung offen. Dieser Abschnitt ist auf der Website dann ausgeblendet.</p>'
@@ -146,11 +172,33 @@ function smj_ulm_render_aktionen( $attributes ) {
 	$titel   = trim( (string) ( $attributes['ueberschrift'] ?? '' ) );
 
 	return '<section ' . $wrapper . ' id="anmeldungen">'
-		. '<div class="smj-aktionen__kopf">'
-		. '<div><p class="smj-eyebrow">Jetzt anmelden</p>' . ( $titel ? '<h2 class="smj-aktionen__titel">' . esc_html( $titel ) . '</h2>' : '' ) . '</div>'
-		. '</div>'
+		. ( $titel ? '<div class="smj-aktionen__kopf"><div><p class="smj-eyebrow">Jetzt anmelden</p><h2 class="smj-aktionen__titel">' . esc_html( $titel ) . '</h2></div></div>' : '<h2 class="screen-reader-text">Offene Anmeldungen</h2>' )
 		. '<div class="smj-aktionen__grid">' . $karten . '</div>'
 		. '</section>';
+}
+
+/**
+ * Banner für die wichtigste offene Anmeldung. Ohne offene Anmeldung verschwindet er.
+ *
+ * @param array $attributes Block-Attribute.
+ * @return string
+ */
+function smj_ulm_render_banner( $attributes ) {
+	$aktion = smj_ulm_banner_aktion();
+	if ( ! $aktion ) {
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+			? '<p class="smj-aktionen__leer">Gerade ist keine Anmeldung offen. Der Banner ist auf der Website dann ausgeblendet.</p>'
+			: '';
+	}
+	$zusatz = trim( (string) ( $attributes['zusatz'] ?? '' ) );
+	$ort    = (string) get_post_meta( $aktion->ID, '_smj_ort', true );
+	$infos  = implode( ' · ', array_filter( array( smj_ulm_zeitraum( $aktion->ID ), $ort ) ) );
+
+	return '<aside ' . get_block_wrapper_attributes( array( 'class' => 'smj-banner' ) ) . ' aria-label="Offene Anmeldung">'
+		. '<a class="smj-banner__link" href="' . esc_url( get_permalink( $aktion ) ) . '">'
+		. '<span class="smj-banner__text"><strong class="smj-banner__titel">' . esc_html( get_the_title( $aktion ) . ( $zusatz ? ' – ' . $zusatz : '' ) ) . '</strong>'
+		. ( $infos ? '<span class="smj-banner__info">' . esc_html( $infos ) . '</span>' : '' ) . '</span>'
+		. '<span class="smj-banner__knopf">Zur Anmeldung</span></a></aside>';
 }
 
 /**

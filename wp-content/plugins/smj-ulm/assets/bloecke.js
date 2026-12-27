@@ -46,6 +46,40 @@
 		},
 	} );
 
+	wp.blocks.registerBlockType( 'smj/anmeldebanner', {
+		apiVersion: 3,
+		title: 'Anmelde-Banner',
+		description: 'Weist auf die wichtigste offene Anmeldung hin und verschwindet nach Anmeldeschluss.',
+		icon: 'megaphone',
+		category: 'widgets',
+		supports: { align: [ 'wide', 'full' ] },
+		edit: function ( props ) {
+			return el(
+				'div',
+				useBlockProps(),
+				el(
+					InspectorControls,
+					null,
+					el(
+						PanelBody,
+						{ title: 'Banner' },
+						el( TextControl, {
+							label: 'Text nach dem Namen',
+							value: props.attributes.zusatz,
+							onChange: function ( v ) {
+								props.setAttributes( { zusatz: v } );
+							},
+						} )
+					)
+				),
+				el( ServerSideRender, { block: 'smj/anmeldebanner', attributes: props.attributes } )
+			);
+		},
+		save: function () {
+			return null;
+		},
+	} );
+
 	wp.blocks.registerBlockType( 'smj/termine', {
 		apiVersion: 3,
 		title: 'Termine',

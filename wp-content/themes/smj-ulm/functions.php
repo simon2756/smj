@@ -216,3 +216,23 @@ function smj_theme_ohne_maedchen_button( $content ) {
 function smj_theme_ohne_einstiegs_buttons( $content ) {
 	return ( false !== strpos( $content, 'href="#anmeldungen"' ) && false !== strpos( $content, 'href="#termine"' ) ) ? '' : $content;
 }
+
+add_filter( 'render_block', 'smj_theme_links_im_unterordner' );
+
+/**
+ * Links wie "/termine/" in Vorlagen und Seiten zeigen auf die Hauptadresse. Liegt WordPress in einem
+ * Unterordner (z. B. Staging-Kopie), würden sie zur Live-Seite führen; dort wird der Ordner ergänzt.
+ *
+ * @param string $content Gerenderter Block.
+ * @return string
+ */
+function smj_theme_links_im_unterordner( $content ) {
+	static $ordner = null;
+	if ( null === $ordner ) {
+		$ordner = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+	}
+	if ( '' === $ordner || false === strpos( $content, 'href="/' ) ) {
+		return $content;
+	}
+	return preg_replace( '#href="/(?!/|wp-content/|' . preg_quote( ltrim( $ordner, '/' ), '#' ) . '(?:/|"))#', 'href="' . $ordner . '/', $content );
+}

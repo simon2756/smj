@@ -45,6 +45,11 @@ function smj_ulm_verbesserungen() {
 			'was'    => 'Seite neu aufbauen: Abo-Box mit gleichmäßigen Buttons, darunter eine einzige Liste nach Monaten. Termine mit den Mädels sind mit „gemeinsam mit der MJF“ gekennzeichnet; der extra Abo-Link und der Link zum internen Gesamtkalender entfallen.',
 			'inhalt' => 'smj_ulm_inhalt_termine',
 		),
+		'termine-link'       => array(
+			'seite' => 'termine',
+			'was'   => 'Anmelde-Button führt zur neuen Übersicht aller offenen Anmeldungen',
+			'text'  => array( '#href="(?:https?://[^"/]+)?/category/anmeldung/?"#' => 'href="/anmeldungen/"' ),
+		),
 		'gruppen-komma'      => array(
 			'seite' => 'gruppen',
 			'was'   => 'Komma: „kreative Projekte angepackt, aber auch“',
@@ -252,6 +257,25 @@ function smj_ulm_gespeicherte_vorlagen() {
 }
 
 /**
+ * Hauptmenü, in dem der Link zur Übersicht der Anmeldungen noch fehlt.
+ *
+ * @return int Menü-ID oder 0.
+ */
+function smj_ulm_menue_ohne_anmeldungen() {
+	$menue = (int) ( get_nav_menu_locations()['primary'] ?? 0 );
+	$link  = get_post_type_archive_link( 'smj_aktion' );
+	if ( ! $menue || ! $link ) {
+		return 0;
+	}
+	foreach ( (array) wp_get_nav_menu_items( $menue ) as $punkt ) {
+		if ( untrailingslashit( $punkt->url ) === untrailingslashit( $link ) || ( 'post_type_archive' === $punkt->type && 'smj_aktion' === $punkt->object ) ) {
+			return 0;
+		}
+	}
+	return $menue;
+}
+
+/**
  * Hinweis im Adminbereich, solange gespeicherte Vorlagen das neue Design verdecken.
  */
 function smj_ulm_verbesserungen_hinweis() {
@@ -290,6 +314,12 @@ function smj_ulm_verbesserungen_seite() {
 						<?php echo esc_html( ( $vorlage->post_title ?: $vorlage->post_name ) . ' zurücksetzen (zuletzt gespeichert am ' . get_the_modified_date( 'd.m.Y', $vorlage ) . ')' ); ?></label></p>
 				<?php endforeach; ?>
 				<?php $offen += count( $vorlagen ); ?>
+			<?php endif; ?>
+
+			<?php if ( smj_ulm_menue_ohne_anmeldungen() ) : ?>
+				<?php ++$offen; ?>
+				<h2>Hauptmenü</h2>
+				<p><label><input type="checkbox" name="menue" value="1" checked> Menüpunkt „Anmeldungen“ mit der Übersicht aller offenen Anmeldungen ergänzen</label></p>
 			<?php endif; ?>
 
 			<h2>Texte und Seiten</h2>
@@ -340,6 +370,21 @@ function smj_ulm_verbessern() {
 		}
 	}
 
+	$menue = empty( $_POST['menue'] ) ? 0 : smj_ulm_menue_ohne_anmeldungen();
+	if ( $menue ) {
+		$punkt = wp_update_nav_menu_item(
+			$menue,
+			0,
+			array(
+				'menu-item-title'  => 'Anmeldungen',
+				'menu-item-type'   => 'post_type_archive',
+				'menu-item-object' => 'smj_aktion',
+				'menu-item-status' => 'publish',
+			)
+		);
+		$anzahl += is_wp_error( $punkt ) ? 0 : 1;
+	}
+
 	foreach ( smj_ulm_verbesserungen() as $id => $v ) {
 		if ( ! in_array( $id, $auswahl, true ) ) {
 			continue;
@@ -380,7 +425,7 @@ function smj_ulm_inhalt_termine( $post ) {
 		. '<!-- wp:smj/termine {"anzahl":60,"monate":14,"nachMonat":true} /-->' . "\n\n"
 		. '<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->' . "\n"
 		. '<div class="wp-block-buttons"><!-- wp:button -->' . "\n"
-		. '<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/category/anmeldung/">Zu den Anmeldungen</a></div>' . "\n"
+		. '<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/anmeldungen/">Zu den Anmeldungen</a></div>' . "\n"
 		. '<!-- /wp:button --></div>' . "\n" . '<!-- /wp:buttons -->';
 }
 

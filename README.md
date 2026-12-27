@@ -24,6 +24,9 @@ Ersetzt wird nur das alte Theme (Understrap), dazu kommt ein eigenes Plugin.
 - **21 Tage nach dem Datum werden alle Anmeldedaten automatisch gelöscht** (täglicher Job um 3 Uhr): Einträge in Advanced CF7 DB sowie Einträge und PDF-Dateien von Send PDF. Gelöscht wird nur, was vor dem Anmeldeschluss eingegangen ist; ein Formular kann also für mehrere Aktionen nacheinander benutzt werden.
 - Block „Offene Anmeldungen“ für die Startseite; ohne offene Anmeldung ist er unsichtbar.
 
+- Block „Anmelde-Banner“ (oben auf der Startseite): zeigt die neueste offene Anmeldung oder die, bei der „Banner auf der Startseite → diese Anmeldung zeigen“ gewählt ist. Verschwindet nach Anmeldeschluss.
+- `/anmeldungen/` listet alle offenen Anmeldungen.
+
 **Termine**: Block „Termine“ liest den Kalender, den das bestehende Plugin „SMJ Ulm/Alb/Donau Kalender“ stündlich lädt, und zeigt ihn im neuen Design (Anzahl, Zeitraum, Kategorien einstellbar).
 
 **Newsletter**: Wer im Anmeldeformular „Newsletter: ja“ wählt, landet in Liste 1 des Newsletter-Plugins (aus dem Code-Snippet „NewsletterAnmeldung“ übernommen).

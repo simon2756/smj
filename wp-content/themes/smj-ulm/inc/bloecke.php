@@ -265,7 +265,10 @@ function smj_theme_render_brotkruemel() {
 		}
 		$teile[] = array( '', get_the_title( get_queried_object_id() ) );
 	} elseif ( is_singular( 'smj_aktion' ) ) {
-		$teile[] = array( '', 'Anmeldung' );
+		$teile[] = array( (string) get_post_type_archive_link( 'smj_aktion' ), 'Anmeldungen' );
+		$teile[] = array( '', get_the_title( get_queried_object_id() ) );
+	} elseif ( is_post_type_archive( 'smj_aktion' ) ) {
+		$teile[] = array( '', 'Anmeldungen' );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$teile[] = array( '', single_term_title( '', false ) );
 	} elseif ( is_home() ) {

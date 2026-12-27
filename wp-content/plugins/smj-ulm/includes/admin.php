@@ -96,6 +96,14 @@ function smj_ulm_render_meta_box( $post ) {
 		<label>Teilnahmebeitrag
 			<input type="text" name="smj_beitrag" placeholder="z. B. 20 €" value="<?php echo esc_attr( get_post_meta( $post->ID, '_smj_beitrag', true ) ); ?>">
 		</label>
+		<?php $banner = get_post_meta( $post->ID, '_smj_banner', true ); ?>
+		<label>Banner auf der Startseite
+			<select name="smj_banner">
+				<option value="" <?php selected( $banner, '' ); ?>>automatisch (neueste Anmeldung)</option>
+				<option value="ja" <?php selected( $banner, 'ja' ); ?>>diese Anmeldung zeigen</option>
+				<option value="nein" <?php selected( $banner, 'nein' ); ?>>nie im Banner zeigen</option>
+			</select>
+		</label>
 	</div>
 	<div class="smj-auto">
 		<?php if ( $schluss ) : ?>
@@ -153,6 +161,7 @@ function smj_ulm_save_meta( $post_id, $post ) {
 	update_post_meta( $post_id, '_smj_ende', $datum( 'smj_ende' ) );
 	update_post_meta( $post_id, '_smj_ort', $text( 'smj_ort' ) );
 	update_post_meta( $post_id, '_smj_beitrag', $text( 'smj_beitrag' ) );
+	update_post_meta( $post_id, '_smj_banner', in_array( $text( 'smj_banner' ), array( 'ja', 'nein' ), true ) ? $text( 'smj_banner' ) : '' );
 }
 
 /**
