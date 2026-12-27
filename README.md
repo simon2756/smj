@@ -28,7 +28,7 @@ Ersetzt wird nur das alte Theme (Understrap), dazu kommt ein eigenes Plugin.
 
 **Newsletter**: Wer im Anmeldeformular „Newsletter: ja“ wählt, landet in Liste 1 des Newsletter-Plugins (aus dem Code-Snippet „NewsletterAnmeldung“ übernommen).
 
-**Instagram**: Block „Instagram“ zeigt Bilder aus der Mediathek und verlinkt aufs Profil, ohne etwas von Instagram zu laden. Ist das Plugin „Smash Balloon Social Photo Feed“ installiert und verbunden, erscheinen automatisch die neuesten Beiträge.
+**Instagram**: Block „Instagram“ zeigt die neuesten Beiträge im offiziellen Einbettungsfenster von Instagram. Es lädt erst nach einem Klick (Datenschutz), davor sind Bilder aus der Mediathek zu sehen. Kein Zusatz-Plugin und kein Business-Konto nötig.
 
 **Öffentliche und interne Termine**: Der Block „Termine“ zeigt nur Termine mit der Kategorie `Teilnehmer`. `*` zeigt alle, auch interne.
 

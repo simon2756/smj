@@ -132,7 +132,7 @@
 	wp.blocks.registerBlockType( 'smj/instagram', {
 		apiVersion: 3,
 		title: 'Instagram',
-		description: 'Bilder und Link zum Instagram-Profil. Mit dem Plugin „Smash Balloon“ erscheinen die neuesten Beiträge automatisch.',
+		description: 'Vorschau der neuesten Beiträge. Sie lädt aus Datenschutzgründen erst nach einem Klick.',
 		icon: 'instagram',
 		category: 'widgets',
 		supports: { align: [ 'wide', 'full' ] },
@@ -176,7 +176,7 @@
 									} );
 								},
 								render: function ( o ) {
-									return el( wp.components.Button, { variant: 'secondary', onClick: o.open }, bilder.length ? 'Bilder ändern (' + bilder.length + ')' : 'Bilder auswählen (optional)' );
+									return el( wp.components.Button, { variant: 'secondary', onClick: o.open }, bilder.length ? 'Bilder ändern (' + bilder.length + ')' : 'Vorschaubilder auswählen (6, optional)' );
 								},
 							} )
 						)

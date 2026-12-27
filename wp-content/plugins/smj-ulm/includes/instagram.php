@@ -1,12 +1,11 @@
 <?php
 /**
- * Block "Instagram": Bilder und Link zum Profil.
+ * Block "Instagram": Vorschau der neuesten Beiträge des Profils.
  *
- * Ohne weitere Einrichtung zeigt der Block Bilder aus der eigenen Mediathek und verlinkt auf das
- * Profil. Dabei wird nichts von Instagram geladen, es ist also keine Einwilligung nötig.
- *
- * Ist das Plugin "Smash Balloon Social Photo Feed" (instagram-feed) installiert und mit dem
- * Konto verbunden, erscheinen stattdessen automatisch die neuesten Instagram-Beiträge.
+ * Die Vorschau ist das offizielle Einbettungsfenster von Instagram; es braucht weder ein
+ * Business-Konto noch Zugangsdaten. Weil dabei Daten an Instagram gehen, lädt es erst nach einem
+ * Klick. Bis dahin sind Bilder aus der eigenen Mediathek zu sehen. Die Zustimmung merkt sich
+ * der Browser (assets/instagram.js) und lässt sich dort auch zurücknehmen.
  *
  * @package SMJ_Ulm
  */
@@ -19,6 +18,17 @@ add_action( 'init', 'smj_ulm_register_instagram' );
  * Registriert den Block. Die Editor-Oberfläche steht in assets/bloecke.js.
  */
 function smj_ulm_register_instagram() {
+	wp_register_script(
+		'smj-ulm-instagram',
+		SMJ_ULM_URL . 'assets/instagram.js',
+		array(),
+		SMJ_ULM_VERSION,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
 	register_block_type(
 		'smj/instagram',
 		array(
@@ -26,6 +36,7 @@ function smj_ulm_register_instagram() {
 			'title'           => 'Instagram',
 			'category'        => 'widgets',
 			'editor_script'   => 'smj-ulm-bloecke',
+			'view_script'     => 'smj-ulm-instagram',
 			'render_callback' => 'smj_ulm_render_instagram',
 			'supports'        => array( 'align' => array( 'wide', 'full' ) ),
 			'attributes'      => array(
@@ -39,7 +50,7 @@ function smj_ulm_register_instagram() {
 				),
 				'text'         => array(
 					'type'    => 'string',
-					'default' => 'Bilder und Storys von Zeltlager, Wochenenden und Gruppenstunden.',
+					'default' => 'Hier siehst du, was bei uns gerade los ist: Zeltlager, Wochenenden und Gruppenstunden.',
 				),
 				'bilder'       => array(
 					'type'    => 'array',
@@ -53,25 +64,7 @@ function smj_ulm_register_instagram() {
 }
 
 /**
- * Feed von Smash Balloon, sofern das Plugin mit einem Instagram-Konto verbunden ist.
- *
- * @return int ID des ersten Feeds oder 0.
- */
-function smj_ulm_instagram_feed() {
-	global $wpdb;
-	$quellen = $wpdb->prefix . 'sbi_sources';
-	$feeds   = $wpdb->prefix . 'sbi_feeds';
-	if ( ! shortcode_exists( 'instagram-feed' ) || ! smj_ulm_table_exists( $quellen ) || ! smj_ulm_table_exists( $feeds ) ) {
-		return 0;
-	}
-	if ( ! $wpdb->get_var( "SELECT COUNT(*) FROM {$quellen}" ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return 0;
-	}
-	return (int) $wpdb->get_var( "SELECT MIN(id) FROM {$feeds}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-}
-
-/**
- * Bilder, solange keine ausgewählt sind: vier Bilder aus der neuesten Zeltlager-Galerie,
+ * Bilder, solange keine ausgewählt sind: sechs Bilder aus der neuesten Zeltlager-Galerie,
  * sonst die Beitragsbilder der neuesten Beiträge.
  *
  * @return int[] Bild-IDs.
@@ -86,16 +79,16 @@ function smj_ulm_instagram_standardbilder() {
 	);
 	if ( $galerie && preg_match_all( '/\bwp-image-(\d+)/', $galerie[0]->post_content, $m ) ) {
 		$ids = array_values( array_filter( array_unique( array_map( 'intval', $m[1] ) ), 'wp_attachment_is_image' ) );
-		if ( count( $ids ) >= 4 ) {
-			// Über die ganze Galerie verteilt, damit nicht vier fast gleiche Bilder erscheinen.
-			$schritt = count( $ids ) / 4;
-			return array_map( static fn( $i ) => $ids[ (int) floor( $i * $schritt ) ], range( 0, 3 ) );
+		if ( count( $ids ) >= 6 ) {
+			// Über die ganze Galerie verteilt, damit nicht lauter fast gleiche Bilder erscheinen.
+			$schritt = count( $ids ) / 6;
+			return array_map( static fn( $i ) => $ids[ (int) floor( $i * $schritt ) ], range( 0, 5 ) );
 		}
 	}
 	$posts = get_posts(
 		array(
 			'post_type'      => 'post',
-			'posts_per_page' => 4,
+			'posts_per_page' => 6,
 			'fields'         => 'ids',
 			'meta_key'       => '_thumbnail_id',
 		)
@@ -116,35 +109,37 @@ function smj_ulm_render_instagram( $attributes ) {
 	}
 	$url = 'https://www.instagram.com/' . $profil . '/';
 
-	$inhalt = '';
-	$feed   = smj_ulm_instagram_feed();
-	if ( $feed ) {
-		$inhalt = '<div class="smj-instagram__feed">' . do_shortcode( '[instagram-feed feed=' . $feed . ' num=4 cols=4 colsmobile=2 showheader=false showbutton=false showfollow=false]' ) . '</div>';
-	} else {
-		$ids = array_filter( array_map( static fn( $b ) => (int) ( $b['id'] ?? 0 ), (array) ( $attributes['bilder'] ?? array() ) ), 'wp_attachment_is_image' );
-		foreach ( array_slice( $ids ?: smj_ulm_instagram_standardbilder(), 0, 8 ) as $id ) {
-			$inhalt .= wp_get_attachment_image(
-				$id,
-				'medium_large',
-				false,
-				array(
-					'class'   => 'smj-instagram__bild',
-					'alt'     => '',
-					'loading' => 'lazy',
-					'sizes'   => '(max-width: 700px) 45vw, 280px',
-				)
-			);
-		}
-		// Die Bilder führen gemeinsam zum Profil; für Screenreader reicht der Button.
-		$inhalt = $inhalt ? '<a class="smj-instagram__bilder" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' . $inhalt . '</a>' : '';
+	$ids     = array_filter( array_map( static fn( $b ) => (int) ( $b['id'] ?? 0 ), (array) ( $attributes['bilder'] ?? array() ) ), 'wp_attachment_is_image' );
+	$kacheln = '';
+	foreach ( array_slice( $ids ?: smj_ulm_instagram_standardbilder(), 0, 6 ) as $id ) {
+		$kacheln .= wp_get_attachment_image(
+			$id,
+			'medium_large',
+			false,
+			array(
+				'class'   => 'smj-instagram__bild',
+				'alt'     => '',
+				'loading' => 'lazy',
+				'sizes'   => '180px',
+			)
+		);
 	}
 
 	$icon = '<svg class="smj-instagram__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>';
 
 	return '<section ' . get_block_wrapper_attributes( array( 'class' => 'smj-instagram' ) ) . '>'
-		. '<div class="smj-instagram__kopf"><div><p class="smj-eyebrow">@' . esc_html( $profil ) . '</p>'
+		. '<div class="smj-instagram__text">'
+		. '<p class="smj-instagram__profil">' . $icon . '@' . esc_html( $profil ) . '</p>'
 		. '<h2 class="smj-instagram__titel">' . esc_html( $attributes['ueberschrift'] ?? '' ) . '</h2>'
-		. ( ! empty( $attributes['text'] ) ? '<p class="smj-instagram__text">' . esc_html( $attributes['text'] ) . '</p>' : '' ) . '</div>'
-		. '<a class="smj-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . $icon . 'Zum Profil<span class="screen-reader-text"> auf Instagram (neues Fenster)</span></a></div>'
-		. $inhalt . '</section>';
+		. ( ! empty( $attributes['text'] ) ? '<p>' . esc_html( $attributes['text'] ) . '</p>' : '' )
+		. '<a class="smj-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Jetzt folgen<span class="screen-reader-text"> auf Instagram (neues Fenster)</span></a>'
+		. '<button type="button" class="smj-instagram__aus" hidden>Instagram-Vorschau wieder ausschalten</button>'
+		. '</div>'
+		. '<div class="smj-instagram__fenster" data-src="' . esc_url( $url . 'embed/' ) . '" data-titel="' . esc_attr( 'Neueste Instagram-Beiträge von ' . $profil ) . '">'
+		. '<div class="smj-instagram__vorschau">'
+		. '<div class="smj-instagram__kacheln" aria-hidden="true">' . $kacheln . '</div>'
+		. '<div class="smj-instagram__frage">'
+		. '<button type="button" class="smj-button smj-button--fire smj-instagram__laden">Neueste Beiträge anzeigen</button>'
+		. '<p>Beim Anzeigen werden Daten an Instagram (Meta) übertragen.</p>'
+		. '</div></div></div></section>';
 }
