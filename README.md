@@ -9,8 +9,6 @@ Ersetzt wird nur das alte Theme (Understrap), dazu kommt ein eigenes Plugin.
 | Ordner | Was |
 |---|---|
 | `wp-content/themes/smj-ulm/` | Neues Block-Theme: Design, Startseite, Diashow, Countdown, Brotkrümel |
-| `wp-content/themes/smj-ulm-nacht/` | Entwurf 2 „Nacht“ (Kind-Theme): dunkel, Vollbild-Diashow, Tickets, Zeitstrahl |
-| `wp-content/themes/smj-ulm-sommer/` | Entwurf 3 „Sommer“ (Kind-Theme): hell, Kachel-Raster, Laufband, schwebende Navigation |
 | `wp-content/plugins/smj-ulm/` | Plugin „SMJ Ulm – Funktionen“: Anmeldungen, Termine, Newsletter-Eintrag |
 | `legacy/` | Unveränderte Kopien der alten Live-Seite als Referenz (Theme, Kalender-Plugin, Code-Snippets) |
 | `assets/` | Logo |
@@ -37,12 +35,11 @@ Ersetzt wird nur das alte Theme (Understrap), dazu kommt ein eigenes Plugin.
 
 **Seiten verbessern** (Werkzeuge → SMJ: Seiten verbessern): trägt gesammelte Textkorrekturen und neu gestaltete Seiten per Klick ein und setzt im Website-Editor gespeicherte Vorlagen zurück, die das Theme verdecken.
 
-## Drei Entwürfe
+## Gestaltung
 
-**Entschieden (Dezember 2026): Es wird der klassische Entwurf `smj-ulm`.** „Nacht“ und „Sommer“ werden nicht weiterentwickelt.
+Sachlich und fotobetont: eine Schrift (Libre Franklin, selbst gehostet), Linien statt Kästen, kaum Rundungen, keine Schatten- oder Schwebeeffekte, keine Werbesprache. Orange nur für Hinweise auf Anmeldungen. Neue Bereiche bitte im selben Stil halten.
 
-Alle drei nutzen dasselbe Plugin und dieselben Inhalte; man wechselt nur unter Design → Themes.
-Die Entwürfe „Nacht“ und „Sommer“ sind Kind-Themes von „SMJ Ulm“ – das Eltern-Theme muss daher installiert bleiben.
+Die früheren Entwürfe „Nacht“ und „Sommer“ wurden im Dezember 2026 entfernt; sie stehen noch in der Git-Historie.
 
 ## Umstieg auf der Live-Seite
 

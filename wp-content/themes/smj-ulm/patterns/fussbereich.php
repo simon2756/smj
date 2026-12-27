@@ -18,17 +18,17 @@
 		<!-- wp:group {"className":"smj-newsletter__text","layout":{"type":"default"}} -->
 		<div class="wp-block-group smj-newsletter__text">
 			<!-- wp:heading {"level":2,"className":"smj-newsletter__titel"} -->
-			<h2 class="wp-block-heading smj-newsletter__titel">Bleib auf dem Laufenden</h2>
+			<h2 class="wp-block-heading smj-newsletter__titel">Newsletter</h2>
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph -->
-			<p>Termine, Anmeldestarts und Neuigkeiten aus der Abteilung – ein paar Mal im Jahr per E-Mail.</p>
+			<p>Termine, neue Anmeldungen und Berichte aus der Abteilung per E&#8209;Mail.</p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:group -->
 
 		<!-- wp:shortcode -->
-		[newsletter_form type="minimal" placeholder="Deine E-Mail-Adresse" button="Abonnieren"]
+		[newsletter_form type="minimal" placeholder="E-Mail-Adresse" button="Abonnieren"]
 		<!-- /wp:shortcode -->
 	</div>
 	<!-- /wp:group -->

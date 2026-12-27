@@ -106,7 +106,7 @@ function smj_ulm_verbesserungen() {
 		),
 		'knigge-neu'         => array(
 			'seite'  => 'uebefallknigge',
-			'was'    => 'Seite neu gestalten: Regeln als Karten, „Üüüüüüüüüüberfall!“, nur noch ein Download-Button. Datum auf 2027 (06.–13.08.) geändert, das Hajk-Datum 10.08. ist entfallen.',
+			'was'    => 'Seite neu gestalten: Regeln mit klaren Zwischenüberschriften, „Üüüüüüüüüüberfall!“, nur noch ein Download-Button. Datum auf 2027 (06.–13.08.) geändert, das Hajk-Datum 10.08. ist entfallen.',
 			'inhalt' => 'smj_ulm_inhalt_knigge',
 		),
 		'team-titel'         => array(

@@ -72,10 +72,6 @@ function smj_theme_register_bloecke() {
 					'type'    => 'string',
 					'default' => '',
 				),
-				'oberzeile'   => array(
-					'type'    => 'string',
-					'default' => 'Zeltlager',
-				),
 				'titel'       => array(
 					'type'    => 'string',
 					'default' => 'Der Countdown läuft',
@@ -159,12 +155,12 @@ function smj_theme_render_diashow( $attributes ) {
 	foreach ( $bilder as $i => $bild ) {
 		$img = wp_get_attachment_image(
 			(int) $bild['id'],
-			'large',
+			'2048x2048',
 			false,
 			array(
 				'class'   => 'smj-diashow__bild',
 				'loading' => 0 === $i ? 'eager' : 'lazy',
-				'sizes'   => '(max-width: 900px) 100vw, 600px',
+				'sizes'   => '100vw',
 			)
 		);
 		$slides .= '<div class="smj-diashow__slide' . ( 0 === $i ? ' is-aktiv' : '' ) . '"' . ( 0 === $i ? '' : ' aria-hidden="true"' ) . '>' . $img . '</div>';
@@ -172,8 +168,8 @@ function smj_theme_render_diashow( $attributes ) {
 	}
 
 	$steuerung = count( $bilder ) > 1
-		? '<div class="smj-diashow__punkte">' . $punkte . '</div>'
-		. '<button type="button" class="smj-diashow__pause" aria-label="Diashow anhalten" data-label-play="Diashow abspielen" data-label-pause="Diashow anhalten"></button>'
+		? '<div class="smj-diashow__steuerung"><div class="smj-diashow__punkte">' . $punkte . '</div>'
+		. '<button type="button" class="smj-diashow__pause" aria-label="Diashow anhalten" data-label-play="Diashow abspielen" data-label-pause="Diashow anhalten"></button></div>'
 		: '';
 
 	return '<div ' . $wrapper . '>' . $slides . $steuerung . '</div>';
@@ -221,7 +217,7 @@ function smj_theme_render_countdown( $attributes ) {
 
 	$button = '';
 	if ( ! empty( $attributes['buttonText'] ) && ! empty( $attributes['buttonLink'] ) ) {
-		$button = '<a class="smj-button smj-button--fire" href="' . esc_url( $attributes['buttonLink'] ) . '">' . esc_html( $attributes['buttonText'] ) . '</a>';
+		$button = '<a class="smj-countdown__link" href="' . esc_url( $attributes['buttonLink'] ) . '">' . esc_html( $attributes['buttonText'] ) . '</a>';
 	}
 
 	$wrapper = get_block_wrapper_attributes(
@@ -233,10 +229,9 @@ function smj_theme_render_countdown( $attributes ) {
 
 	return '<section ' . $wrapper . ' id="countdown">'
 		. '<div class="smj-countdown__kopf"><div>'
-		. ( ! empty( $attributes['oberzeile'] ) ? '<p class="smj-eyebrow">' . esc_html( $attributes['oberzeile'] ) . '</p>' : '' )
 		. ( ! empty( $attributes['titel'] ) ? '<h2 class="smj-countdown__titel">' . esc_html( $attributes['titel'] ) . '</h2>' : '' )
 		. '<p class="screen-reader-text">Noch bis ' . esc_html( wp_date( 'l, j. F Y, H:i \U\h\r', $zeit->getTimestamp() ) ) . '</p>'
-		. '</div>' . $button . '</div>'
+		. $button . '</div></div>'
 		. '<div class="smj-countdown__kacheln" aria-hidden="true">' . $kacheln . '</div>'
 		. '</section>';
 }

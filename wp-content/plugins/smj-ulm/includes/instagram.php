@@ -46,11 +46,11 @@ function smj_ulm_register_instagram() {
 				),
 				'ueberschrift' => array(
 					'type'    => 'string',
-					'default' => 'Folg uns auf Instagram',
+					'default' => 'Instagram',
 				),
 				'text'         => array(
 					'type'    => 'string',
-					'default' => 'Hier siehst du, was bei uns gerade los ist: Zeltlager, Wochenenden und Gruppenstunden.',
+					'default' => 'Bilder von Aktionen und Neuigkeiten aus der Abteilung findest du auch auf Instagram unter @smj_ulm.',
 				),
 				'bilder'       => array(
 					'type'    => 'array',
@@ -92,21 +92,18 @@ function smj_ulm_render_instagram( $attributes ) {
 		);
 	}
 
-	$icon = '<svg class="smj-instagram__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg>';
-
 	return '<section ' . get_block_wrapper_attributes( array( 'class' => 'smj-instagram' ) ) . '>'
 		. '<div class="smj-instagram__text">'
-		. '<p class="smj-instagram__profil">' . $icon . '@' . esc_html( $profil ) . '</p>'
 		. '<h2 class="smj-instagram__titel">' . esc_html( $attributes['ueberschrift'] ?? '' ) . '</h2>'
 		. ( ! empty( $attributes['text'] ) ? '<p>' . esc_html( $attributes['text'] ) . '</p>' : '' )
-		. '<a class="smj-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Jetzt folgen<span class="screen-reader-text"> auf Instagram (neues Fenster)</span></a>'
+		. '<a class="smj-button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">Zum Profil<span class="screen-reader-text"> auf Instagram (neues Fenster)</span></a>'
 		. '<button type="button" class="smj-instagram__aus" hidden>Instagram-Vorschau wieder ausschalten</button>'
 		. '</div>'
 		. '<div class="smj-instagram__fenster" data-src="' . esc_url( $url . 'embed/' ) . '" data-titel="' . esc_attr( 'Neueste Instagram-Beiträge von ' . $profil ) . '">'
 		. '<div class="smj-instagram__vorschau">'
 		. '<div class="smj-instagram__kacheln" aria-hidden="true">' . $kacheln . '</div>'
 		. '<div class="smj-instagram__frage">'
-		. '<button type="button" class="smj-button smj-button--fire smj-instagram__laden">Neueste Beiträge anzeigen</button>'
-		. '<p>Beim Anzeigen werden Daten an Instagram (Meta) übertragen.</p>'
+		. '<button type="button" class="smj-button smj-button--hell smj-instagram__laden">Neueste Beiträge anzeigen</button>'
+		. '<p>Dabei werden Daten an Instagram (Meta) übertragen.</p>'
 		. '</div></div></div></section>';
 }

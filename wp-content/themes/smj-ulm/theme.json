@@ -15,10 +15,10 @@
 				{ "slug": "sky-light", "name": "Hellblau", "color": "#E6EFF7" },
 				{ "slug": "fire", "name": "Lagerfeuer", "color": "#B84E12" },
 				{ "slug": "fire-light", "name": "Glut hell", "color": "#FDEBDD" },
-				{ "slug": "ink", "name": "Text", "color": "#1B2533" },
-				{ "slug": "muted", "name": "Text gedämpft", "color": "#5A6778" },
-				{ "slug": "line", "name": "Linie", "color": "#E3E8EF" },
-				{ "slug": "paper", "name": "Hintergrund", "color": "#F5F7FA" },
+				{ "slug": "ink", "name": "Text", "color": "#212529" },
+				{ "slug": "muted", "name": "Text gedämpft", "color": "#565E66" },
+				{ "slug": "line", "name": "Linie", "color": "#D9DEE3" },
+				{ "slug": "paper", "name": "Hintergrund", "color": "#FFFFFF" },
 				{ "slug": "white", "name": "Weiß", "color": "#FFFFFF" }
 			]
 		},
@@ -34,8 +34,8 @@
 				{ "slug": "20", "name": "S", "size": "1rem" },
 				{ "slug": "30", "name": "M", "size": "1.5rem" },
 				{ "slug": "40", "name": "L", "size": "clamp(1.75rem, 3vw, 2.5rem)" },
-				{ "slug": "50", "name": "XL", "size": "clamp(2.5rem, 5vw, 4rem)" },
-				{ "slug": "60", "name": "XXL", "size": "clamp(3rem, 7vw, 5.5rem)" }
+				{ "slug": "50", "name": "XL", "size": "clamp(2rem, 4vw, 3rem)" },
+				{ "slug": "60", "name": "XXL", "size": "clamp(2.5rem, 5vw, 4rem)" }
 			],
 			"padding": true,
 			"blockGap": true
@@ -46,19 +46,11 @@
 			"fontFamilies": [
 				{
 					"slug": "body",
-					"name": "Figtree",
-					"fontFamily": "Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif",
+					"name": "Libre Franklin",
+					"fontFamily": "'Libre Franklin', system-ui, -apple-system, 'Segoe UI', sans-serif",
 					"fontFace": [
-						{ "fontFamily": "Figtree", "fontStyle": "normal", "fontWeight": "300 900", "fontDisplay": "swap", "src": [ "file:./assets/fonts/figtree-latin-wght-normal.woff2" ] },
-						{ "fontFamily": "Figtree", "fontStyle": "italic", "fontWeight": "300 900", "fontDisplay": "swap", "src": [ "file:./assets/fonts/figtree-latin-wght-italic.woff2" ] }
-					]
-				},
-				{
-					"slug": "display",
-					"name": "Bricolage Grotesque",
-					"fontFamily": "'Bricolage Grotesque', Figtree, system-ui, sans-serif",
-					"fontFace": [
-						{ "fontFamily": "Bricolage Grotesque", "fontStyle": "normal", "fontWeight": "200 800", "fontDisplay": "swap", "src": [ "file:./assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" ] }
+						{ "fontFamily": "Libre Franklin", "fontStyle": "normal", "fontWeight": "100 900", "fontDisplay": "swap", "src": [ "file:./assets/fonts/libre-franklin-latin-wght-normal.woff2" ] },
+						{ "fontFamily": "Libre Franklin", "fontStyle": "italic", "fontWeight": "100 900", "fontDisplay": "swap", "src": [ "file:./assets/fonts/libre-franklin-latin-wght-italic.woff2" ] }
 					]
 				}
 			],
@@ -66,9 +58,9 @@
 				{ "slug": "small", "name": "Klein", "size": "0.9375rem", "fluid": false },
 				{ "slug": "medium", "name": "Normal", "size": "1.0625rem", "fluid": false },
 				{ "slug": "large", "name": "Groß", "size": "1.25rem", "fluid": { "min": "1.125rem", "max": "1.25rem" } },
-				{ "slug": "x-large", "name": "Sehr groß", "size": "1.75rem", "fluid": { "min": "1.4rem", "max": "1.75rem" } },
-				{ "slug": "xx-large", "name": "Überschrift", "size": "2.5rem", "fluid": { "min": "1.9rem", "max": "2.5rem" } },
-				{ "slug": "huge", "name": "Riesig", "size": "4rem", "fluid": { "min": "2.5rem", "max": "4rem" } }
+				{ "slug": "x-large", "name": "Sehr groß", "size": "1.35rem", "fluid": { "min": "1.2rem", "max": "1.35rem" } },
+				{ "slug": "xx-large", "name": "Überschrift", "size": "1.75rem", "fluid": { "min": "1.5rem", "max": "1.75rem" } },
+				{ "slug": "huge", "name": "Riesig", "size": "2.5rem", "fluid": { "min": "2rem", "max": "2.5rem" } }
 			]
 		},
 		"blocks": {
@@ -97,13 +89,13 @@
 		"elements": {
 			"heading": {
 				"typography": {
-					"fontFamily": "var(--wp--preset--font-family--display)",
-					"fontWeight": "800",
-					"lineHeight": "1.12",
+					"fontFamily": "var(--wp--preset--font-family--body)",
+					"fontWeight": "700",
+					"lineHeight": "1.2",
 					"letterSpacing": "-0.01em"
 				}
 			},
-			"h1": { "typography": { "fontSize": "var(--wp--preset--font-size--huge)", "letterSpacing": "-0.02em" } },
+			"h1": { "typography": { "fontSize": "var(--wp--preset--font-size--huge)", "letterSpacing": "-0.01em" } },
 			"h2": { "typography": { "fontSize": "var(--wp--preset--font-size--xx-large)" } },
 			"h3": { "typography": { "fontSize": "var(--wp--preset--font-size--x-large)", "fontWeight": "700" } },
 			"h4": { "typography": { "fontSize": "var(--wp--preset--font-size--large)", "fontWeight": "700" } },
@@ -118,9 +110,9 @@
 					"background": "var(--wp--preset--color--navy)",
 					"text": "var(--wp--preset--color--white)"
 				},
-				"border": { "radius": "999px" },
-				"spacing": { "padding": { "top": "0.8rem", "bottom": "0.8rem", "left": "1.4rem", "right": "1.4rem" } },
-				"typography": { "fontWeight": "700", "fontSize": "var(--wp--preset--font-size--medium)", "lineHeight": "1.2" },
+				"border": { "radius": "3px" },
+				"spacing": { "padding": { "top": "0.7rem", "bottom": "0.7rem", "left": "1.25rem", "right": "1.25rem" } },
+				"typography": { "fontWeight": "600", "fontSize": "var(--wp--preset--font-size--medium)", "lineHeight": "1.2" },
 				":hover": { "color": { "background": "var(--wp--preset--color--navy-dark)", "text": "var(--wp--preset--color--white)" } },
 				":focus": { "color": { "background": "var(--wp--preset--color--navy-dark)", "text": "var(--wp--preset--color--white)" } }
 			},

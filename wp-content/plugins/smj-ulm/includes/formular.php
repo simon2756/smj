@@ -71,7 +71,7 @@ function smj_ulm_aktion_content( $content ) {
 		. ( $liste ? '<dl class="smj-fakten">' . $liste . '</dl>' : '' )
 		. '</div>'
 		. ( $offen ? '<div class="smj-box smj-box--hinweis">'
-		. '<h2>So geht es weiter</h2>'
+		. '<h2>Nach der Anmeldung</h2>'
 		. '<ol><li>Nach dem Absenden kommt sofort eine Bestätigung per E-Mail.</li>'
 		. ( get_post_meta( $id, '_smj_beitrag', true ) ? '<li>Mit der Überweisung des Teilnahmebeitrags ist die Anmeldung wirksam.</li>' : '' )
 		. '<li>Vor der Aktion kommen alle weiteren Infos und die Packliste.</li></ol>'

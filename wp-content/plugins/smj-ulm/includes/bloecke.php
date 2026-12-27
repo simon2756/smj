@@ -35,7 +35,7 @@ function smj_ulm_register_bloecke() {
 			'attributes'      => array(
 				'ueberschrift' => array(
 					'type'    => 'string',
-					'default' => 'Anmeldungen offen',
+					'default' => 'Offene Anmeldungen',
 				),
 				'leerText'     => array(
 					'type'    => 'string',
@@ -58,7 +58,7 @@ function smj_ulm_register_bloecke() {
 			'attributes'      => array(
 				'zusatz' => array(
 					'type'    => 'string',
-					'default' => 'jetzt anmelden!',
+					'default' => 'Anmeldung offen',
 				),
 				'align'  => array( 'type' => 'string' ),
 			),
@@ -114,11 +114,11 @@ function smj_ulm_register_bloecke() {
 			'attributes'      => array(
 				'ueberschrift' => array(
 					'type'    => 'string',
-					'default' => 'Alle Termine direkt im Handy',
+					'default' => 'Kalender abonnieren',
 				),
 				'text'         => array(
 					'type'    => 'string',
-					'default' => 'Abonniere unseren Kalender. Neue Termine und Änderungen kommen dann automatisch an.',
+					'default' => 'Unsere Termine erscheinen dann in deinem Handy-Kalender und bleiben aktuell.',
 				),
 				'anleitung'    => array(
 					'type'    => 'string',
@@ -159,10 +159,8 @@ function smj_ulm_render_aktionen( $attributes ) {
 			. '<div class="smj-aktion-karte__media">' . ( $bild ?: '<span class="smj-aktion-karte__platzhalter" aria-hidden="true"></span>' ) . '</div>'
 			. '<div class="smj-aktion-karte__body">'
 			. '<h3 class="smj-aktion-karte__titel"><a href="' . esc_url( $link ) . '">' . esc_html( get_the_title( $aktion ) ) . '</a></h3>'
-			. '<p class="smj-chips">'
-			. ( $schluss ? '<span class="smj-chip">' . esc_html( smj_ulm_zeitraum( $aktion->ID ) ) . '</span>' : '' )
-			. ( $schluss ? '<span class="smj-chip smj-chip--frist">Anmeldung bis ' . esc_html( smj_ulm_datum( $schluss->modify( '-1 day' ), 'd.m.Y' ) ) . '</span>' : '' )
-			. '</p>'
+			. ( $schluss ? '<p class="smj-aktion-karte__fakten">' . esc_html( implode( ', ', array_filter( array( smj_ulm_zeitraum( $aktion->ID ), get_post_meta( $aktion->ID, '_smj_ort', true ) ) ) ) )
+				. '<br>Anmeldung bis ' . esc_html( smj_ulm_datum( $schluss->modify( '-1 day' ), 'd.m.Y' ) ) . '</p>' : '' )
 			. ( $auszug ? '<p class="smj-aktion-karte__text">' . esc_html( $auszug ) . '</p>' : '' )
 			. '<a class="smj-button" href="' . esc_url( $link ) . '">Zur Anmeldung<span class="screen-reader-text">: ' . esc_html( get_the_title( $aktion ) ) . '</span></a>'
 			. '</div></article>';
@@ -172,7 +170,7 @@ function smj_ulm_render_aktionen( $attributes ) {
 	$titel   = trim( (string) ( $attributes['ueberschrift'] ?? '' ) );
 
 	return '<section ' . $wrapper . ' id="anmeldungen">'
-		. ( $titel ? '<div class="smj-aktionen__kopf"><div><p class="smj-eyebrow">Jetzt anmelden</p><h2 class="smj-aktionen__titel">' . esc_html( $titel ) . '</h2></div></div>' : '<h2 class="screen-reader-text">Offene Anmeldungen</h2>' )
+		. ( $titel ? '<h2 class="smj-aktionen__titel">' . esc_html( $titel ) . '</h2>' : '<h2 class="screen-reader-text">Offene Anmeldungen</h2>' )
 		. '<div class="smj-aktionen__grid">' . $karten . '</div>'
 		. '</section>';
 }
@@ -192,11 +190,11 @@ function smj_ulm_render_banner( $attributes ) {
 	}
 	$zusatz = trim( (string) ( $attributes['zusatz'] ?? '' ) );
 	$ort    = (string) get_post_meta( $aktion->ID, '_smj_ort', true );
-	$infos  = implode( ' · ', array_filter( array( smj_ulm_zeitraum( $aktion->ID ), $ort ) ) );
+	$infos  = implode( ', ', array_filter( array( smj_ulm_zeitraum( $aktion->ID ), $ort ) ) );
 
 	return '<aside ' . get_block_wrapper_attributes( array( 'class' => 'smj-banner' ) ) . ' aria-label="Offene Anmeldung">'
 		. '<a class="smj-banner__link" href="' . esc_url( get_permalink( $aktion ) ) . '">'
-		. '<span class="smj-banner__text"><strong class="smj-banner__titel">' . esc_html( get_the_title( $aktion ) . ( $zusatz ? ' – ' . $zusatz : '' ) ) . '</strong>'
+		. '<span class="smj-banner__text"><strong class="smj-banner__titel">' . esc_html( get_the_title( $aktion ) . ( $zusatz ? ': ' . $zusatz : '' ) ) . '</strong>'
 		. ( $infos ? '<span class="smj-banner__info">' . esc_html( $infos ) . '</span>' : '' ) . '</span>'
 		. '<span class="smj-banner__knopf">Zur Anmeldung</span></a></aside>';
 }

@@ -92,10 +92,9 @@
 						c.PanelBody,
 						{ title: 'Countdown' },
 						el( c.TextControl, { label: 'Datum und Uhrzeit', type: 'datetime-local', value: a.ziel, onChange: set( 'ziel' ) } ),
-						el( c.TextControl, { label: 'Oberzeile', value: a.oberzeile, onChange: set( 'oberzeile' ) } ),
 						el( c.TextControl, { label: 'Überschrift', value: a.titel, onChange: set( 'titel' ) } ),
-						el( c.TextControl, { label: 'Button-Text (optional)', value: a.buttonText, onChange: set( 'buttonText' ) } ),
-						el( c.TextControl, { label: 'Button-Link', type: 'url', value: a.buttonLink, onChange: set( 'buttonLink' ) } )
+						el( c.TextControl, { label: 'Link-Text (optional)', value: a.buttonText, onChange: set( 'buttonText' ) } ),
+						el( c.TextControl, { label: 'Link-Ziel', type: 'url', value: a.buttonLink, onChange: set( 'buttonLink' ) } )
 					)
 				),
 				el( ServerSideRender, { block: 'smj/countdown', attributes: a } )
