@@ -16,6 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', 'smj_ulm_schedule_cleanup' );
 add_action( 'smj_ulm_cleanup', 'smj_ulm_cleanup' );
+add_action( 'before_delete_post', 'smj_ulm_merke_vor_loeschen' );
 
 /**
  * Plant den täglichen Lösch-Job (nachts um 3 Uhr Ortszeit).
@@ -35,7 +36,8 @@ function smj_ulm_cleanup() {
 	$aktionen = get_posts(
 		array(
 			'post_type'      => 'smj_aktion',
-			'post_status'    => 'any',
+			// 'any' lässt den Papierkorb aus; auch dort müssen die Daten fristgerecht gelöscht werden.
+			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'meta_query'     => array(
@@ -60,6 +62,51 @@ function smj_ulm_cleanup() {
 			smj_ulm_loesche_anmeldungen( $aktion_id, $formular, $schluss );
 		}
 	}
+
+	// Anmeldungen, die schon endgültig gelöscht wurden, deren Daten aber noch da sind.
+	$offen = (array) get_option( 'smj_ulm_offene_loeschungen', array() );
+	foreach ( $offen as $i => $rest ) {
+		$schluss = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) ( $rest['datum'] ?? '' ), wp_timezone() );
+		if ( ! $schluss ) {
+			unset( $offen[ $i ] );
+			continue;
+		}
+		if ( $jetzt < $schluss ) {
+			continue;
+		}
+		if ( '' === (string) $rest['pdf_stand'] ) {
+			$offen[ $i ]['pdf_stand'] = smj_ulm_pdf_stand( (int) $rest['formular'] );
+		}
+		if ( $jetzt >= $schluss->modify( '+' . SMJ_ULM_LOESCHFRIST_TAGE . ' days' ) ) {
+			smj_ulm_loesche_formulardaten( (int) $rest['formular'], $schluss, (string) $offen[ $i ]['pdf_stand'] );
+			unset( $offen[ $i ] );
+		}
+	}
+	update_option( 'smj_ulm_offene_loeschungen', array_values( $offen ), false );
+}
+
+/**
+ * Wird eine Anmeldung endgültig gelöscht, bevor ihre Daten weg sind, wird der Löschtermin
+ * gemerkt. Sonst blieben die Anmeldedaten für immer in der Datenbank.
+ *
+ * @param int $post_id Beitrag.
+ */
+function smj_ulm_merke_vor_loeschen( $post_id ) {
+	if ( 'smj_aktion' !== get_post_type( $post_id ) || get_post_meta( $post_id, '_smj_geloescht', true ) ) {
+		return;
+	}
+	$formular = (int) get_post_meta( $post_id, '_smj_formular', true );
+	$datum    = (string) get_post_meta( $post_id, '_smj_datum', true );
+	if ( ! $formular || ! $datum ) {
+		return;
+	}
+	$offen   = (array) get_option( 'smj_ulm_offene_loeschungen', array() );
+	$offen[] = array(
+		'formular'  => $formular,
+		'datum'     => $datum,
+		'pdf_stand' => (string) get_post_meta( $post_id, '_smj_pdf_stand', true ),
+	);
+	update_option( 'smj_ulm_offene_loeschungen', $offen, false );
 }
 
 /**
@@ -70,13 +117,28 @@ function smj_ulm_cleanup() {
  * @param int $formular  Formular.
  */
 function smj_ulm_merke_pdf_stand( $aktion_id, $formular ) {
-	global $wpdb;
-	$table = $wpdb->prefix . 'wpcf7pdf_files';
-	if ( '' !== get_post_meta( $aktion_id, '_smj_pdf_stand', true ) || ! smj_ulm_table_exists( $table ) ) {
+	if ( '' !== get_post_meta( $aktion_id, '_smj_pdf_stand', true ) ) {
 		return;
 	}
-	$max = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(wpcf7pdf_id) FROM {$table} WHERE wpcf7pdf_id_form = %d", $formular ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	update_post_meta( $aktion_id, '_smj_pdf_stand', $max );
+	$stand = smj_ulm_pdf_stand( $formular );
+	if ( '' !== $stand ) {
+		update_post_meta( $aktion_id, '_smj_pdf_stand', $stand );
+	}
+}
+
+/**
+ * Höchste Eintrags-ID von Send PDF zu einem Formular.
+ *
+ * @param int $formular Formular.
+ * @return string ID oder '', wenn Send PDF nicht installiert ist.
+ */
+function smj_ulm_pdf_stand( $formular ) {
+	global $wpdb;
+	$table = $wpdb->prefix . 'wpcf7pdf_files';
+	if ( ! smj_ulm_table_exists( $table ) ) {
+		return '';
+	}
+	return (string) (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(wpcf7pdf_id) FROM {$table} WHERE wpcf7pdf_id_form = %d", $formular ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 }
 
 /**
@@ -87,6 +149,19 @@ function smj_ulm_merke_pdf_stand( $aktion_id, $formular ) {
  * @param DateTimeImmutable $schluss   Anmeldeschluss.
  */
 function smj_ulm_loesche_anmeldungen( $aktion_id, $formular, $schluss ) {
+	$ergebnis = smj_ulm_loesche_formulardaten( $formular, $schluss, (string) get_post_meta( $aktion_id, '_smj_pdf_stand', true ) );
+	update_post_meta( $aktion_id, '_smj_geloescht', array( 'zeit' => current_time( 'mysql' ) ) + $ergebnis );
+}
+
+/**
+ * Löscht die Daten eines Formulars, die vor dem Anmeldeschluss eingegangen sind.
+ *
+ * @param int               $formular Formular.
+ * @param DateTimeImmutable $schluss  Anmeldeschluss.
+ * @param string            $stand    Höchste Send-PDF-ID, die gelöscht wird, oder ''.
+ * @return array Anzahl gelöschter Einträge und PDFs.
+ */
+function smj_ulm_loesche_formulardaten( $formular, $schluss, $stand ) {
 	global $wpdb;
 	$anzahl_db  = 0;
 	$anzahl_pdf = 0;
@@ -111,8 +186,7 @@ function smj_ulm_loesche_anmeldungen( $aktion_id, $formular, $schluss ) {
 	}
 
 	// Send PDF: Einträge bis zum gemerkten Stand samt Dateien.
-	$pdf   = $wpdb->prefix . 'wpcf7pdf_files';
-	$stand = get_post_meta( $aktion_id, '_smj_pdf_stand', true );
+	$pdf = $wpdb->prefix . 'wpcf7pdf_files';
 	if ( '' !== $stand && smj_ulm_table_exists( $pdf ) ) {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
@@ -133,14 +207,9 @@ function smj_ulm_loesche_anmeldungen( $aktion_id, $formular, $schluss ) {
 		$anzahl_pdf = count( $rows );
 	}
 
-	update_post_meta(
-		$aktion_id,
-		'_smj_geloescht',
-		array(
-			'zeit'      => current_time( 'mysql' ),
-			'eintraege' => $anzahl_db,
-			'pdfs'      => $anzahl_pdf,
-		)
+	return array(
+		'eintraege' => $anzahl_db,
+		'pdfs'      => $anzahl_pdf,
 	);
 }
 

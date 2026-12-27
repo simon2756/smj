@@ -21,6 +21,28 @@
 
 /* ---------- Grundlagen ---------- */
 
+/* Innenabstände zählen zur Größe; sonst werden Buttons und Kästen höher und breiter als angegeben. */
+:where(.wp-site-blocks, .editor-styles-wrapper) :where(*, *::before, *::after) {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-padding-top: 6.5rem;
+}
+
+:where(h1, h2, h3, h4) {
+	overflow-wrap: break-word;
+	text-wrap: balance;
+}
+
+/* Trennen nur auf dem Handy, wo lange Wörter sonst nicht in die Zeile passen. */
+@media (max-width: 480px) {
+	:where(h1, h2, h3, h4) {
+		hyphens: auto;
+		hyphenate-limit-chars: 14 6 6;
+	}
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
 }
@@ -53,8 +75,9 @@ body {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	gap: 0.5rem;
 	min-height: 44px;
-	padding: 0.75rem 1.4rem;
+	padding: 0.6rem 1.75rem;
 	border: 0;
 	border-radius: 999px;
 	background: var(--smj-navy);
@@ -87,6 +110,12 @@ body {
 	background: #96400f;
 }
 
+.smj-button--hell {
+	background: #fff;
+	box-shadow: inset 0 0 0 2px var(--smj-navy);
+	color: var(--smj-navy);
+}
+
 .wp-block-button.is-style-outline > .wp-block-button__link {
 	border: 2px solid currentColor;
 	background: transparent;
@@ -111,19 +140,28 @@ body {
 
 /* ---------- Kopfbereich ---------- */
 
-.smj-kopf {
+/* Haften muss der äußere Template-Teil: .smj-kopf füllt ihn ganz aus und hätte darin keinen Weg. */
+.wp-block-template-part:has(> .smj-kopf) {
 	position: sticky;
 	top: 0;
 	z-index: 50;
 }
 
-.admin-bar .smj-kopf {
+.admin-bar .wp-block-template-part:has(> .smj-kopf) {
 	top: var(--wp-admin--admin-bar--height, 32px);
 }
 
+.smj-kopf {
+	box-shadow: 0 1px 12px rgba(0, 30, 60, 0.06);
+}
+
 @media (max-width: 600px) {
-	.admin-bar .smj-kopf {
+	.admin-bar .wp-block-template-part:has(> .smj-kopf) {
 		top: 0;
+	}
+
+	.smj-kopf .smj-logo img {
+		height: 48px;
 	}
 }
 
@@ -177,9 +215,35 @@ body {
 	padding: 1.5rem;
 }
 
-.smj-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
-	font-size: 1.25rem;
-	gap: 1rem;
+.smj-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content,
+.smj-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container {
+	align-items: flex-start !important;
+	width: 100%;
+	font-size: 1.35rem;
+	gap: 0.75rem;
+}
+
+/* Handy-Menü: linksbündig, Unterpunkte eingerückt statt in Kästen */
+.smj-nav .is-menu-open .wp-block-navigation-item {
+	align-items: flex-start !important;
+	width: 100%;
+}
+
+.smj-nav .is-menu-open .wp-block-navigation__submenu-container {
+	width: 100%;
+	margin: 0.35rem 0 0.5rem;
+	padding: 0 0 0 1rem !important;
+	border: 0 !important;
+	border-left: 3px solid var(--smj-sky-light) !important;
+	border-radius: 0;
+	box-shadow: none;
+	font-size: 1.1rem;
+	font-weight: 500;
+	gap: 0 !important;
+}
+
+.smj-nav .is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+	padding: 0.45rem 0;
 }
 
 .smj-nav .wp-block-navigation__responsive-container-open,
@@ -558,6 +622,10 @@ body {
 	gap: 0.5rem;
 }
 
+.smj-karte__body > * {
+	margin-block: 0;
+}
+
 .smj-karte__titel {
 	margin: 0;
 	font-size: 1.375rem;
@@ -710,6 +778,202 @@ body {
 	color: var(--smj-navy);
 }
 
+/* Lange Liste nach Monaten (Termine-Seite) */
+
+.smj-termine-monate {
+	display: grid;
+	gap: 2.25rem;
+	margin-block: 2.5rem;
+}
+
+.smj-monat {
+	display: grid;
+	grid-template-columns: 11rem minmax(0, 1fr);
+	gap: 1rem 2rem;
+	align-items: start;
+}
+
+.smj-monat__titel {
+	position: sticky;
+	top: 6.5rem;
+	margin: 0;
+	padding-top: 1rem;
+	font-size: 1.35rem;
+	color: var(--smj-navy);
+}
+
+.smj-monat .smj-termine {
+	padding: 0;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid var(--smj-line);
+	border-radius: var(--smj-radius);
+}
+
+.smj-monat .smj-termin:last-child {
+	border-bottom: 0;
+}
+
+.smj-termin__mjf {
+	align-self: flex-start;
+	margin-block: 0.15rem;
+	padding: 0.1rem 0.65rem;
+	border-radius: 999px;
+	background: var(--smj-fire-light);
+	color: #8e3a0b;
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+@media (min-width: 600px) {
+	.smj-monat .smj-termin__text {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 0.75rem;
+		align-items: center;
+	}
+
+	.smj-monat .smj-termin__text > :not(.smj-termin__titel, .smj-termin__mjf) {
+		grid-column: 1 / -1;
+	}
+
+	.smj-monat .smj-termin__mjf {
+		justify-self: start;
+		align-self: center;
+		margin: 0;
+	}
+
+	.smj-monat .smj-termin__titel:not(:has(+ .smj-termin__mjf)) {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 760px) {
+	.smj-monat {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	.smj-monat__titel {
+		position: static;
+		padding-top: 0;
+	}
+}
+
+/* ---------- Kalender abonnieren ---------- */
+
+.smj-abo {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 1.25rem 2.5rem;
+	align-items: center;
+	padding: clamp(1.5rem, 3vw, 2.25rem);
+	border-radius: 24px;
+	background: var(--smj-sky-light);
+}
+
+.smj-abo > *,
+.smj-abo__text > * {
+	margin: 0;
+}
+
+.smj-abo__titel {
+	font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+	color: var(--smj-navy);
+}
+
+.smj-abo__text p {
+	margin-top: 0.4rem;
+}
+
+.smj-abo__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.smj-abo__hilfe {
+	grid-column: 1 / -1;
+	font-size: 0.9375rem;
+}
+
+@media (max-width: 1000px) {
+	.smj-abo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 520px) {
+	.smj-abo__buttons {
+		display: grid;
+	}
+}
+
+/* ---------- Instagram ---------- */
+
+.smj-instagram {
+	margin-block: 0 var(--wp--preset--spacing--60) !important;
+}
+
+.smj-instagram__kopf {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.25rem;
+	margin-bottom: 1.5rem;
+}
+
+.smj-instagram__titel {
+	margin: 0.35rem 0 0;
+}
+
+.smj-instagram .smj-eyebrow {
+	text-transform: none;
+	letter-spacing: 0.02em;
+	font-size: 1rem;
+}
+
+.smj-instagram__text {
+	margin: 0.4rem 0 0;
+	color: var(--smj-muted);
+}
+
+.smj-instagram__bilder {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.smj-instagram__bild {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+	border-radius: 16px;
+	transition: opacity 0.2s ease;
+}
+
+.smj-instagram__bilder:hover .smj-instagram__bild {
+	opacity: 0.88;
+}
+
+/* Smash Balloon: Kopf und eigener Folgen-Button sind schon Teil des Blocks. */
+.smj-instagram__feed :is(.sb_instagram_header, .sbi_follow_btn) {
+	display: none !important;
+}
+
+.smj-instagram__feed .sbi_photo {
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+@media (max-width: 700px) {
+	.smj-instagram__bilder {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 /* ---------- Countdown ---------- */
 
 .smj-countdown {
@@ -763,7 +1027,7 @@ body {
 
 .smj-countdown__einheit {
 	margin-top: 0.4rem;
-	color: #bfd6ea;
+	color: #dbe8f3;
 	font-weight: 600;
 }
 
@@ -1210,8 +1474,24 @@ body {
 	text-decoration: underline;
 }
 
+.smj-fuss__haupt > *,
+.smj-fuss__extern > * {
+	margin-block: 0;
+}
+
 .smj-fuss__extern {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
 	margin: 0;
+}
+
+.smj-fuss__insta {
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0 !important;
 }
 
 .smj-fuss__extern a {

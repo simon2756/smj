@@ -133,6 +133,30 @@ function smj_theme_doppelter_seitentitel( $content, $parsed, $block ) {
 	return $content;
 }
 
+add_filter( 'the_content', 'smj_theme_seiteninhalt', 20 );
+
+/**
+ * Räumt bestehende Seiteninhalte bei der Ausgabe auf:
+ * - genau eine Hauptüberschrift je Seite (die erste, wenn der Seitentitel entfällt)
+ * - Karten ohne leere Zeilen wie "Jahrgänge:" ohne Angabe
+ *
+ * @param string $content Seiteninhalt.
+ * @return string
+ */
+function smj_theme_seiteninhalt( $content ) {
+	if ( ! is_page() || ! in_the_loop() || get_the_ID() !== get_queried_object_id() ) {
+		return $content;
+	}
+
+	$content = preg_replace( '#<p class="card-text">\s*<strong>[^<]*</strong>(?:\s|&nbsp;)*</p>#', '', $content );
+
+	$content = preg_replace( '#<(/?)h1\b#i', '<$1h2', $content );
+	if ( preg_match( '#^\s*<h([2-6])\b[^>]*>.*?</h\1>#is', $content, $m ) ) {
+		$content = preg_replace( '#(</?)h[2-6]\b#i', '$1h1', $m[0] ) . substr( $content, strlen( $m[0] ) );
+	}
+	return $content;
+}
+
 add_filter( 'render_block_core/post-title', 'smj_theme_galerie_titel', 10, 3 );
 
 /**

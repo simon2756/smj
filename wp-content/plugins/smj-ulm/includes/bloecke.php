@@ -1,8 +1,8 @@
 <?php
 /**
- * Blöcke für den Editor: "Offene Anmeldungen" und "Termine".
+ * Blöcke für den Editor: "Offene Anmeldungen", "Termine" und "Kalender abonnieren".
  *
- * Beide werden auf dem Server gerendert; das Editor-Skript braucht keinen Build-Schritt.
+ * Alle werden auf dem Server gerendert; das Editor-Skript braucht keinen Build-Schritt.
  *
  * @package SMJ_Ulm
  */
@@ -61,7 +61,11 @@ function smj_ulm_register_bloecke() {
 				),
 				'kategorien' => array(
 					'type'    => 'string',
-					'default' => '',
+					'default' => 'Teilnehmer',
+				),
+				'nachMonat'  => array(
+					'type'    => 'boolean',
+					'default' => false,
 				),
 				'alleLink'   => array(
 					'type'    => 'string',
@@ -71,6 +75,33 @@ function smj_ulm_register_bloecke() {
 					'type'    => 'string',
 					'default' => '',
 				),
+			),
+		)
+	);
+
+	register_block_type(
+		'smj/kalender-abo',
+		array(
+			'api_version'     => 3,
+			'title'           => 'Kalender abonnieren',
+			'category'        => 'widgets',
+			'editor_script'   => 'smj-ulm-bloecke',
+			'render_callback' => 'smj_ulm_render_kalender_abo',
+			'supports'        => array( 'align' => array( 'wide', 'full' ) ),
+			'attributes'      => array(
+				'ueberschrift' => array(
+					'type'    => 'string',
+					'default' => 'Alle Termine direkt im Handy',
+				),
+				'text'         => array(
+					'type'    => 'string',
+					'default' => 'Abonniere unseren Kalender. Neue Termine und Änderungen kommen dann automatisch an.',
+				),
+				'anleitung'    => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+				'align'        => array( 'type' => 'string' ),
 			),
 		)
 	);
@@ -129,6 +160,7 @@ function smj_ulm_render_aktionen( $attributes ) {
  * @return string
  */
 function smj_ulm_render_termine( $attributes ) {
-	$wrapper = get_block_wrapper_attributes( array( 'class' => 'smj-termine-block' ) );
-	return '<div ' . $wrapper . '>' . smj_ulm_termine_html( $attributes ) . '</div>';
+	$wrapper = get_block_wrapper_attributes( array( 'class' => empty( $attributes['nachMonat'] ) ? 'smj-termine-block' : 'smj-termine-monate' ) );
+	$html    = smj_ulm_termine_html( $attributes );
+	return '' === $html ? '' : '<div ' . $wrapper . '>' . $html . '</div>';
 }

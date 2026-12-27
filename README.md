@@ -28,7 +28,15 @@ Ersetzt wird nur das alte Theme (Understrap), dazu kommt ein eigenes Plugin.
 
 **Newsletter**: Wer im Anmeldeformular „Newsletter: ja“ wählt, landet in Liste 1 des Newsletter-Plugins (aus dem Code-Snippet „NewsletterAnmeldung“ übernommen).
 
+**Instagram**: Block „Instagram“ zeigt Bilder aus der Mediathek und verlinkt aufs Profil, ohne etwas von Instagram zu laden. Ist das Plugin „Smash Balloon Social Photo Feed“ installiert und verbunden, erscheinen automatisch die neuesten Beiträge.
+
+**Öffentliche und interne Termine**: Der Block „Termine“ zeigt nur Termine mit der Kategorie `Teilnehmer`. `*` zeigt alle, auch interne.
+
+**Seiten verbessern** (Werkzeuge → SMJ: Seiten verbessern): trägt gesammelte Textkorrekturen und neu gestaltete Seiten per Klick ein und setzt im Website-Editor gespeicherte Vorlagen zurück, die das Theme verdecken.
+
 ## Drei Entwürfe
+
+**Entschieden (Dezember 2026): Es wird der klassische Entwurf `smj-ulm`.** „Nacht“ und „Sommer“ werden nicht weiterentwickelt.
 
 Alle drei nutzen dasselbe Plugin und dieselben Inhalte; man wechselt nur unter Design → Themes.
 Die Entwürfe „Nacht“ und „Sommer“ sind Kind-Themes von „SMJ Ulm“ – das Eltern-Theme muss daher installiert bleiben.
@@ -42,8 +50,9 @@ Vorher **Backup** von Dateien und Datenbank (webgo-Kundencenter).
 3. Code-Snippet „NewsletterAnmeldung“ deaktivieren (ist jetzt im Plugin).
 4. Unter „Anmeldungen“ die laufenden Aktionen anlegen und jeweils Formular + Datum wählen.
 5. Theme „SMJ Ulm“ aktivieren. Die Menüs „Hauptmenü“ und „Footer-Menü“ werden übernommen (Design → Menüs).
-6. Im Website-Editor (Design → Editor → Startseite): Bilder für die Diashow wählen, Countdown-Datum eintragen, Links prüfen.
-7. Unterseiten durchklicken. Inhalte mit Bootstrap-Klassen aus dem alten Theme (z. B. eigene Blöcke aus Genesis Custom Blocks) können anders aussehen und brauchen ggf. Nacharbeit.
+6. **Werkzeuge → SMJ: Seiten verbessern** öffnen und die Änderungen eintragen.
+7. Im Website-Editor (Design → Editor → Startseite): Bilder für die Diashow wählen, Countdown-Datum eintragen, Links prüfen.
+8. Unterseiten durchklicken. Inhalte mit Bootstrap-Klassen aus dem alten Theme (z. B. eigene Blöcke aus Genesis Custom Blocks) können anders aussehen und brauchen ggf. Nacharbeit.
 
 Zurück zum alten Stand: altes Theme wieder aktivieren. Das Plugin kann aktiv bleiben.
 

@@ -140,8 +140,16 @@ function smj_ulm_save_meta( $post_id, $post ) {
 		return isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	};
 
-	update_post_meta( $post_id, '_smj_formular', absint( $_POST['smj_formular'] ?? 0 ) );
-	update_post_meta( $post_id, '_smj_datum', $datum( 'smj_datum' ) );
+	// Neues Datum oder Formular (Anmeldung wird wiederverwendet): Löschfrist beginnt von vorn.
+	$formular = absint( $_POST['smj_formular'] ?? 0 );
+	$neu      = $datum( 'smj_datum' );
+	if ( (string) get_post_meta( $post_id, '_smj_datum', true ) !== $neu || (int) get_post_meta( $post_id, '_smj_formular', true ) !== $formular ) {
+		delete_post_meta( $post_id, '_smj_geloescht' );
+		delete_post_meta( $post_id, '_smj_pdf_stand' );
+	}
+
+	update_post_meta( $post_id, '_smj_formular', $formular );
+	update_post_meta( $post_id, '_smj_datum', $neu );
 	update_post_meta( $post_id, '_smj_ende', $datum( 'smj_ende' ) );
 	update_post_meta( $post_id, '_smj_ort', $text( 'smj_ort' ) );
 	update_post_meta( $post_id, '_smj_beitrag', $text( 'smj_beitrag' ) );

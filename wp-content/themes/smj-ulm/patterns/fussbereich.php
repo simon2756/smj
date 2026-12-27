@@ -49,9 +49,17 @@
 
 		<!-- wp:navigation {"__unstableLocation":"footer-menu","overlayMenu":"never","className":"smj-fuss__nav","layout":{"type":"flex","orientation":"horizontal","flexWrap":"wrap"},"style":{"spacing":{"blockGap":"0.5rem 1.75rem"}}} /-->
 
-		<!-- wp:paragraph {"className":"smj-fuss__extern"} -->
-		<p class="smj-fuss__extern"><a href="https://www.mjf-ulm.de">Zur Mädchenjugend ↗</a></p>
-		<!-- /wp:paragraph -->
+		<!-- wp:group {"className":"smj-fuss__extern","layout":{"type":"default"}} -->
+		<div class="wp-block-group smj-fuss__extern">
+			<!-- wp:html -->
+			<a class="smj-fuss__insta" href="https://www.instagram.com/smj_ulm/" target="_blank" rel="noopener" aria-label="SMJ Ulm auf Instagram (neues Fenster)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg></a>
+			<!-- /wp:html -->
+
+			<!-- wp:paragraph -->
+			<p><a href="https://www.mjf-ulm.de">Zur Mädchenjugend ↗</a></p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
 	</div>
 	<!-- /wp:group -->
 

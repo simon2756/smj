@@ -28,6 +28,7 @@
 		},
 		"spacing": {
 			"units": [ "px", "rem", "%", "vw" ],
+			"defaultSpacingSizes": false,
 			"spacingSizes": [
 				{ "slug": "10", "name": "XS", "size": "0.5rem" },
 				{ "slug": "20", "name": "S", "size": "1rem" },
