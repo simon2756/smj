@@ -41,6 +41,10 @@ Sachlich und fotobetont: eine Schrift (Libre Franklin, selbst gehostet), Linien 
 
 Die früheren Entwürfe „Nacht“ und „Sommer“ wurden im Dezember 2026 entfernt; sie stehen noch in der Git-Historie.
 
+## Entwürfe vergleichen (nur Staging)
+
+`werkzeuge/entwurf-vergleich/bauen.sh <commit-a> <commit-b> <zielordner>` baut `smj-vergleich.zip`: ein Plugin, das zwei Fassungen von Theme und Funktions-Plugin enthält und unten auf der Seite einen Umschalter zeigt. Auf smj-ulm.de selbst lässt es sich nicht aktivieren.
+
 ## Umstieg auf der Live-Seite
 
 Vorher **Backup** von Dateien und Datenbank (webgo-Kundencenter).
